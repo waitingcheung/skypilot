@@ -213,15 +213,17 @@ def _raise_pod_scheduling_errors(namespace, context, new_nodes):
                 event_message = event.message
                 break
         if event_message is not None:
+            formatted_event = _format_event_message(event_message)
             if pod_status == 'Pending':
                 logger.info(event_message)
                 if 'Insufficient cpu' in event_message:
                     raise config_lib.KubernetesError(
-                        _lack_resource_msg('CPU', pod, details=event_message))
+                        _lack_resource_msg('CPU', pod, details=formatted_event))
                 if 'Insufficient memory' in event_message:
                     raise config_lib.KubernetesError(
-                        _lack_resource_msg('memory', pod,
-                                           details=event_message))
+                        _lack_resource_msg('memory',
+                                           pod,
+                                           details=formatted_event))
                 # TODO(aylei): after switching from smarter-device-manager to
                 # fusermount-server, we need a new way to check whether the
                 # fusermount-server daemonset is ready.
@@ -249,7 +251,7 @@ def _raise_pod_scheduling_errors(namespace, context, new_nodes):
                                     _lack_resource_msg('TPU',
                                                        pod,
                                                        extra_msg,
-                                                       details=event_message))
+                                                       details=formatted_event))
                             elif ((f'Insufficient {gpu_resource_key}'
                                    in event_message) or
                                   ('didn\'t match Pod\'s node affinity/selector'
@@ -263,10 +265,10 @@ def _raise_pod_scheduling_errors(namespace, context, new_nodes):
                                     _lack_resource_msg('GPU',
                                                        pod,
                                                        extra_msg,
-                                                       details=event_message))
+                                                       details=formatted_event))
             raise config_lib.KubernetesError(f'{timeout_err_msg} '
                                              f'Pod status: {pod_status} '
-                                             f'Details: \'{event_message}\' ')
+                                             f'Details: \'{formatted_event}\' ')
     raise config_lib.KubernetesError(f'{timeout_err_msg}')
 
 
