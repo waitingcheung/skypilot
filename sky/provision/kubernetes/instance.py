@@ -266,9 +266,14 @@ def _raise_pod_scheduling_errors(namespace, context, new_nodes):
                                                        pod,
                                                        extra_msg,
                                                        details=formatted_event))
-            raise config_lib.KubernetesError(f'{timeout_err_msg} '
-                                             f'Pod status: {pod_status} '
-                                             f'Details: \'{formatted_event}\' ')
+
+            error_msg = (f'⨯ Pod scheduling failed\n\n'
+                         f'Namespace: {namespace}\n'
+                         f'Pod: {pod_name}\n'
+                         f'Status: {pod_status}\n\n'
+                         f'Timeout:\n  {timeout_err_msg}\n\n'
+                         f'{formatted_event}')
+            raise config_lib.KubernetesError(error_msg)
     raise config_lib.KubernetesError(f'{timeout_err_msg}')
 
 
