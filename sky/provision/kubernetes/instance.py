@@ -130,6 +130,30 @@ def _formatted_node_selector(pod_or_spec: Union[Any, dict]) -> Optional[str]:
     return ', '.join(node_selectors)
 
 
+def _format_event_message(message: str) -> str:
+    """Format arbitrary Kubernetes event messages for readability."""
+    if not message:
+        return 'Event Details:\n  • (no event details available)'
+
+    # Normalize whitespace
+    msg = ' '.join(message.split())
+
+    # Split into chunks by common delimiters
+    parts = [p.strip() for p in re.split(r'[;,]', msg) if p.strip()]
+
+    lines = ['Event Details:']
+    for part in parts:
+        # Handle sections like "Preemption: ..." or any key:value
+        if ':' in part:
+            key, val = part.split(':', 1)
+            lines.append(f'  • {key.strip()}:')
+            if val.strip():
+                lines.append(f'      - {val.strip()}')
+        else:
+            lines.append(f'  • {part}')
+    return '\n'.join(lines)
+
+
 def _lack_resource_msg(resource: str,
                        pod_or_spec: Union[Any, dict],
                        extra_msg: Optional[str] = None,
